@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "encoded"
+version = "0.0.0"
+description = "Companion repository for encoded error mitigation experiments (arXiv:XXXX.YYYYY)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache 2.0" }
+authors = [{ name = "Ryan LaRose", email = "rmlarose@msu.edu" }]
+dependencies = [
+    "cirq-core",
+    "cirq_google",
+    "stimcirq",
+    "qsimcirq",
+    "qiskit",
+    "qiskit-ibm-runtime",
+    "qiskit_aer",
+    "numba",
+    "joblib",
+    "python-sat",
+    "stim",
+    "openfermion",
+    "htlogicalgates",
+    "pycryptosat",
+    "networkx",
+]
+
+[project.urls]
+Source = "https://github.com/rmlarose/encoded"
+"Bug Tracker" = "https://github.com/rmlarose/encoded/issues/"
+Documentation = "https://github.com/rmlarose/encoded"
+
+[tool.setuptools]
+packages = ["encoded"]
+include-package-data = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+# Research notebooks are not linted.
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+# F: pyflakes (unused imports/variables, undefined names)
+# E/W: pycodestyle errors and warnings (W291/W293 catch trailing whitespace)
+# UP: pyupgrade (UP006/UP035 enforce native list/tuple/dict over typing.List/...)
+# Q: flake8-quotes (enforce double quotes consistently)
+select = ["F", "E4", "E7", "E9", "W", "UP006", "UP035", "Q"]
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "double"
+multiline-quotes = "double"
+docstring-quotes = "double"
+
+[tool.ruff.lint.per-file-ignores]
+# Submodules are imported for their side effects / re-export.
+"encoded/__init__.py" = ["F401"]
+# Pre-existing star import; the module needs a larger rehabilitation.
+"encoded/reconstruction.py" = ["F403", "F405"]
+# Stale script referencing names that no longer exist.
+"experiments/fermions/detection/old/ten_qubit_operations.py" = ["F821"]
+# Reproduction script for an upstream autqec issue; mirrors upstream style.
+"experiments/logical_gates/autqec_issue.py" = ["F403", "F405"]
+# BB codes use l and m for the torus dimensions; that is the standard notation.
+"experiments/qldpc/bb_codes.py" = ["E741"]
+"experiments/qldpc/bb_nesting.py" = ["E741"]
