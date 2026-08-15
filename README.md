@@ -19,4 +19,4 @@ The code for testing extension of the Fermi-Hubbard code is in `experiments/fh_e
 
 The demo of tailoring to biased noise with MAX-SAT is in `experiments/maxsat`. Run maxsat_tailoring_plot.py` to produce `maxsat_tailoring_output.pkl`, then use `plots_tailoring.ipynb` to produce the plots.
 
-To sample surface codes, use the code in `experiments/surface`. The Slurm script `bss_samplsample_slurm.sh` produces the samples, and the Slurm script `bss_eval_slurm.sh` then runs the memory experiment for all sampled code. The resulting data are sotred in `data/` and `surface_analysis.ipynb` produces the plots. The script `surface_codes.json` is needed to convert the pickled codes into a JSON file.
+To sample surface codes, use the code in `experiments/surface`. The Slurm script `bss_samplsample_slurm.sh` produces the samples, and the Slurm script `bss_eval_slurm.sh` then runs the memory experiment for all sampled code. The resulting data are sotred in `data/` and `surface_analysis.ipynb` produces the plots. The script `surface_codes.json` is needed to convert the pickled codes into a JSON file. The file `bias_sampled_lers.csv` is produced by `css_xzzx_performance.py`.

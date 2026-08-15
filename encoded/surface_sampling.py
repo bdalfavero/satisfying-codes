@@ -136,3 +136,60 @@ def exact_ler_xyz(stabs, p_x, p_y, p_z, basis):
         m1 = masses.get((syn, 1), 0.0)
         ler += min(m0, m1)
     return ler
+
+def rotated_surface(d):
+    """Rotated distance-d surface code stabilizers on a d x d data grid.
+    Bulk face (i,j) covers (i,j),(i,j+1),(i+1,j),(i+1,j+1); Z if (i+j) even else
+    X. Weight-2 boundary: Z on right/left edges, X on top/bottom edges."""
+    def idx(r, c):
+        return r * d + c
+
+    def z(qs):
+        m = [0] * (d * d)
+        for q in qs:
+            m[q] = 3
+        return stim.PauliString(m)
+
+    def x(qs):
+        m = [0] * (d * d)
+        for q in qs:
+            m[q] = 1
+        return stim.PauliString(m)
+
+    stabs = []
+    for i in range(d - 1):
+        for j in range(d - 1):
+            qs = [idx(i, j), idx(i, j + 1), idx(i + 1, j), idx(i + 1, j + 1)]
+            stabs.append(z(qs) if (i + j) % 2 == 0 else x(qs))
+    for i in range(d - 1):
+        if i % 2 == 0:                                   # right edge, Z
+            stabs.append(z([idx(i, d - 1), idx(i + 1, d - 1)]))
+        else:                                            # left edge, Z
+            stabs.append(z([idx(i, 0), idx(i + 1, 0)]))
+    for j in range(d - 1):
+        if j % 2 == 0:                                   # top edge, X
+            stabs.append(x([idx(0, j), idx(0, j + 1)]))
+        else:                                            # bottom edge, X
+            stabs.append(x([idx(d - 1, j), idx(d - 1, j + 1)]))
+    return stabs
+
+
+def checkerboard(d):
+    mask = []
+    for i in range(d * d):
+        r, c = divmod(i, d)
+        mask.append((r + c) % 2 == 1)
+    return mask
+
+
+def hadamard(pauli, mask):
+    m = []
+    for i in range(len(pauli)):
+        p = pauli[i]
+        if mask[i] and p == 1:
+            m.append(3)
+        elif mask[i] and p == 3:
+            m.append(1)
+        else:
+            m.append(p)
+    return stim.PauliString(m)
