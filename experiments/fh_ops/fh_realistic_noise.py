@@ -20,13 +20,13 @@ import numpy as np
 import pandas as pd
 import stim
 
-from encoded.circuit_noise import circuit_level_noise
-from encoded.error_detection import multi_round_error_detection
-from encoded.prep_circuit import cb_prep_circuit
-from encoded.tableau_logical_gates import (
+from satisfying.circuit_noise import circuit_level_noise
+from satisfying.error_detection import multi_round_error_detection
+from satisfying.prep_circuit import cb_prep_circuit
+from satisfying.tableau_logical_gates import (
     logical_cx, logical_h, synthesize_logical_gate,
 )
-from encoded.utils import get_observables, stim_bits_to_floats
+from satisfying.utils import get_observables, stim_bits_to_floats
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CODES_PATH = os.path.join(HERE, "codes.json")

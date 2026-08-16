@@ -1,7 +1,7 @@
 import unittest
 import cirq
 import stim
-from encoded.utils import stim_pauli_string_to_cirq, cirq_pauli_string_to_stim
+from satisfying.utils import stim_pauli_string_to_cirq, cirq_pauli_string_to_stim
 
 class TestStimPauliToCirq(unittest.TestCase):
 

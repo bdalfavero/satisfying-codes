@@ -1,7 +1,7 @@
 import unittest
 import scipy.linalg as la
 import cirq
-from encoded.error_detection import cirq_z_pstring_rotation
+from satisfying.error_detection import cirq_z_pstring_rotation
 
 class TestZRotation(unittest.TestCase):
 

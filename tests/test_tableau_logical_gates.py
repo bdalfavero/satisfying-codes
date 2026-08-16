@@ -11,7 +11,7 @@ import unittest
 import numpy as np
 import stim
 
-from encoded.tableau_logical_gates import (
+from satisfying.tableau_logical_gates import (
     logical_cx, logical_h, synthesize_logical_gate,
 )
 

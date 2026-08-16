@@ -7,8 +7,8 @@ import stim
 from pysat.formula import Atom, Formula, And, Or, XOr, Neg, PYSAT_TRUE, PYSAT_FALSE, WCNF, IDPool
 from pysat.solvers import Glucose3, Solver
 from pysat.examples.rc2 import RC2, RC2Stratified
-from encoded.stabilizer_code import StabilizerCode
-from encoded.code_distance import code_distance
+from satisfying.stabilizer_code import StabilizerCode
+from satisfying.code_distance import code_distance
 
 class VariableString:
     """A representation of a Pauli string with unknowns.

@@ -11,7 +11,7 @@ import unittest
 import numpy as np
 import stim
 
-from encoded.code_distance import code_distance, logical_operators
+from satisfying.code_distance import code_distance, logical_operators
 
 
 def _sym(p):

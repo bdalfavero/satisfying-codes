@@ -2,7 +2,7 @@ import argparse
 import pickle
 import numpy as np
 import pandas as pd
-from encoded.surface_sampling import exact_ler_xyz
+from satisfying.surface_sampling import exact_ler_xyz
 
 P_YZ = 1e-2
 NUM_SHOTS = 10_000

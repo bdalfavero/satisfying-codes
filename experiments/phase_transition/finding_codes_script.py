@@ -3,7 +3,7 @@ import pandas as pd
 import time
 
 import stim
-from encoded.sat import discover_code_from_errors
+from satisfying.sat import discover_code_from_errors
 from functools import lru_cache
 
 @lru_cache(None)
