@@ -1,22 +1,101 @@
 # Satisfying codes
 
+Companion repository for the paper *Satisfying Quantum Codes: Physics-Informed
+and Hardware-Aware Code Design with SAT Solvers* (arXiv:XXXX.YYYYY). The
+`satisfying` package formulates quantum code discovery and extension as Boolean
+satisfiability problems; the `experiments/` directory contains the scripts and
+notebooks that produce the data and figures in the paper.
+
 ## Installation
 
-To install with pip, run
 ```
 pip install -e .
 ```
-in the current directory. To use uv, run
+
+or, with uv,
+
 ```
 uv pip install -e .
 ```
 
+The plotting and analysis dependencies used by the notebooks are optional:
+
+```
+pip install -e ".[experiments]"
+```
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `satisfying/` | The package: SAT formulations (`sat.py`), stabilizer codes (`stabilizer_code.py`), exact code distance (`code_distance.py`), surface-code sampling and exact maximum-likelihood decoding (`surface_sampling.py`), state preparation and noisy simulation (`prep_circuit.py`, `circuit_noise.py`, `error_detection.py`) |
+| `tests/` | Test suite (`pytest tests/`) |
+| `experiments/fh_ops/` | Fermi-Hubbard logical-operations experiment |
+| `experiments/fh_extension/` | Fermi-Hubbard code extension and timing |
+| `experiments/maxsat/` | MAX-SAT bias tailoring |
+| `experiments/surface/` | Surface-like code sampling and memory experiments |
+| `experiments/phase_transition/` | SAT-UNSAT phase transition study |
+
 ## Replicating results
 
-The code for the Fermi-Hubbard experiment with logical operations is in `experiments/fh_ops/`. Run `fh_realistic_noise.py` and `fh_simple_noise.py` to produce the CSV files, then use `plots.ipynb` to produce the figures.
+### Fermi-Hubbard logical operations (`experiments/fh_ops/`)
 
-The code for testing extension of the Fermi-Hubbard code is in `experiments/fh_extension`. The Slurm scripts `fh_inidividual_n48.sh`, `fh_individual_n100.sh`, and `fh_n30.sh` will produce the data in directory `fh_data_new`. Then `plots_fh.ipynb` will produce the plots. Note that the data must be in the proper directory.
+Run `fh_simple_noise.py` and `fh_realistic_noise.py` to produce the CSV files,
+then `plots.ipynb` to produce the figures.
 
-The demo of tailoring to biased noise with MAX-SAT is in `experiments/maxsat`. Run maxsat_tailoring_plot.py` to produce `maxsat_tailoring_output.pkl`, then use `plots_tailoring.ipynb` to produce the plots.
+### Fermi-Hubbard code extension (`experiments/fh_extension/`)
 
-To sample surface codes, use the code in `experiments/surface`. The Slurm script `bss_samplsample_slurm.sh` produces the samples, and the Slurm script `bss_eval_slurm.sh` then runs the memory experiment for all sampled code. The resulting data are sotred in `data/` and `surface_analysis.ipynb` produces the plots. The script `surface_codes.json` is needed to convert the pickled codes into a JSON file. The file `bias_sampled_lers.csv` is produced by `css_xzzx_performance.py`.
+The Slurm scripts `fh_individual_n48.sh`, `fh_individual_n100.sh`, and
+`fh_n30.sh` produce the data in `fh_data_new/` (they submit array jobs running
+`fh_individual.py`; adjust the `#SBATCH` account and mail directives for your
+cluster). `plots_fh.ipynb` then produces the plots. The notebook reads from
+`fh_data_new/`, so leave the output directory as the scripts write it.
+
+### MAX-SAT bias tailoring (`experiments/maxsat/`)
+
+Run `maxsat_tailoring_plot.py` to produce `maxsat_tailoring_output.pkl`, then
+`plots_tailoring.ipynb` to produce the plots.
+
+### Surface-like code sampling (`experiments/surface/`)
+
+The Slurm script `bss_sample_slurm.sh` samples codes with `bss_sampling.py`,
+writing `surface_codes.pkl`. Convert the pickled codes to JSON with
+`convert_stabilizers.py`, which writes `surface_codes.json`. The Slurm script
+`bss_eval_slurm.sh` then runs the memory experiment for every sampled code with
+`bss_eval.py`, storing results in `data/`. The CSS and XZZX reference curves in
+`bias_sampled_lers.csv` come from `css_xzzx_performance.py`. Finally,
+`surface_analysis.ipynb` produces the plots.
+
+### SAT-UNSAT phase transition (`experiments/phase_transition/`)
+
+`phase_transition_parallel.py` generates random code-design instances over a
+grid of (n, k, w) and records the satisfiability and solver runtime per
+instance, parallelized over all cores; edit the parameter ranges in its
+`__main__` block to select the sweep. It writes
+`phase_transition_results_final.csv`. The analysis notebooks read the combined
+results from `data/random_code_design.csv`, so place (or symlink) the output
+there before running them:
+
+1. `phase_transition.ipynb` produces the per-parameter transition curves and
+   the runtime panels.
+2. `phase_transition_data_collapse.ipynb` fits the logistic transitions,
+   performs the model selection for the critical-point scaling, and produces
+   the predicted-versus-observed and data-collapse figures. Its intermediate
+   CSV outputs (`all_logistic_fits.csv`, `final_scaling_parameters.csv`, and
+   related files) are written alongside the notebook.
+3. `bound_rate.ipynb` produces the phase diagram against the
+   Gilbert-Varshamov and Singleton bounds.
+
+`finding_codes_script.py` and `finding_codes.ipynb` run the related
+code-existence sweeps at fixed distance; `surface_critical_value.py` evaluates
+the fitted critical-point model at surface-code parameters.
+
+## Tests
+
+```
+pytest tests/
+```
+
+## License
+
+Apache 2.0.
