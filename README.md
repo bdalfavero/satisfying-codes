@@ -24,6 +24,37 @@ The plotting and analysis dependencies used by the notebooks are optional:
 pip install -e ".[experiments]"
 ```
 
+## Quickstart
+
+Ask the solver for a [[5, 1, 3]] code (the smallest code correcting an
+arbitrary single-qubit error):
+
+```python
+from satisfying.sat import discover_code
+
+sat, stabilizers, num_vars, num_clauses = discover_code(n=5, k=1, d=3)
+for s in stabilizers:
+    print(s)
+```
+
+This solves in well under a second and prints a stabilizer group such as
+
+```
++YXYY_
++YZ_ZZ
++X_YZY
++YYX_Y
+```
+
+(solutions are not unique). Infeasible parameters come back as UNSAT rather
+than hanging: `discover_code(n=4, k=1, d=3)` returns `sat=False`, a proof that
+no [[4, 1, 3]] code exists. Sweeping the number of errors the code must handle
+traces out a SAT-UNSAT phase transition, with the hardest instances at the
+boundary:
+
+![SAT probability and solve time across the [[4,1]] code-design phase
+transition](docs/phase_transition_4_1_4.png)
+
 ## Layout
 
 | Path | Contents |
