@@ -1,20 +1,14 @@
 import numpy as np
 import pandas as pd
 import stim
+
 # from pycmsgen import Solver
-from satisfying.sat import (
-    _CnfBuilder, _CnfVarString, _symplectic_terms,
-    _detect_or_trivial_clause
-)
+from satisfying.sat import _CnfBuilder, _CnfVarString, _detect_or_trivial_clause, _symplectic_terms
 
 # sys.path.insert(0, "experiments/sat")
 # from bias_surface_ler import exact_ler_xyz
 # from surface_scaling import checkerboard, hadamard, rotated_surface
-
-from satisfying.surface_sampling import (
-    checkerboard, hadamard, rotated_surface,
-    exact_ler_xyz
-)
+from satisfying.surface_sampling import checkerboard, exact_ler_xyz, hadamard, rotated_surface
 
 P_YZ = 1e-2
 NUM_SHOTS = 10_000
@@ -23,8 +17,14 @@ K = 1
 D = 3
 NUM_SAMPLES = 10
 FOOTPRINTS = [
-    {0, 1, 3, 4}, {4, 5, 7, 8}, {2, 5}, {3, 6},
-    {1, 2, 4, 5}, {3, 4, 6, 7}, {0, 1}, {7, 8},
+    {0, 1, 3, 4},
+    {4, 5, 7, 8},
+    {2, 5},
+    {3, 6},
+    {1, 2, 4, 5},
+    {3, 4, 6, 7},
+    {0, 1},
+    {7, 8},
 ]
 
 
@@ -52,8 +52,7 @@ def build(mode, builder):
         for cvs in strings:
             act = {}
             for q in range(N):
-                comps = [c for c in (cvs.xs[q], cvs.zs[q])
-                         if isinstance(c, int) and not isinstance(c, bool)]
+                comps = [c for c in (cvs.xs[q], cvs.zs[q]) if isinstance(c, int) and not isinstance(c, bool)]
                 a = builder.new_var()
                 builder.add([-a, *comps])
                 for c in comps:
@@ -120,8 +119,8 @@ if __name__ == "__main__":
     #     pickle.dump(codes, f)
 
     # Get LER for all codes all codes (discovered, CSS, XZZX).
-    records = [] # Dataframe with columns (code, eta, LER)
-    for eta in np.linspace(1., 10., num=10):
+    records = []  # Dataframe with columns (code, eta, LER)
+    for eta in np.linspace(1.0, 10.0, num=10):
         print(f"eta = {eta:4.5e}")
         p_x = eta * P_YZ
         p_yz = P_YZ

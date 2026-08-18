@@ -1,0 +1,38 @@
+name: tests
+permissions:
+  contents: read
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  code-style:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Pin ruff so CI matches local runs.
+      - uses: astral-sh/ruff-action@v3
+        with:
+          version: "0.16.3"
+      # Check only (no --fix / no in-place format): violations must fail CI
+      # rather than being auto-fixed in the runner and discarded.
+      - run: ruff check
+      - run: ruff format --check
+
+  pytest:
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: pytest

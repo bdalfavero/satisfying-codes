@@ -37,7 +37,7 @@ def _to_ps(v: np.ndarray, n: int) -> stim.PauliString:
     return stim.PauliString.from_numpy(xs=v[:n].astype(bool), zs=v[n:].astype(bool))
 
 
-def _solve_gf2(M: np.ndarray, b: np.ndarray):
+def _solve_gf2(M: np.ndarray, b: np.ndarray) -> np.ndarray:
     rows, cols = M.shape
     A = np.concatenate([M % 2, (b % 2).reshape(-1, 1)], axis=1).astype(np.uint8)
     piv = {}
@@ -58,7 +58,7 @@ def _solve_gf2(M: np.ndarray, b: np.ndarray):
     return x
 
 
-def _destabilizers(stabsym, normalizer, n, r):
+def _destabilizers(stabsym: list[np.ndarray], normalizer: list[np.ndarray], n: int, r: int) -> list[np.ndarray]:
     """Destabilizers D_i: D_i anticommutes S_i, commutes the rest, mutually commute."""
     M = np.array([_swap(g, n) for g in normalizer], dtype=np.uint8)
     dests = []
@@ -66,18 +66,23 @@ def _destabilizers(stabsym, normalizer, n, r):
         b = np.zeros(len(normalizer), dtype=np.uint8)
         b[i] = 1
         d = _solve_gf2(M, b)
-        for j in range(i):                       # make it commute with earlier destabilizers
+        for j in range(i):  # make it commute with earlier destabilizers
             if _sp(d, dests[j], n):
                 d = (d + stabsym[j]) % 2
         dests.append(d)
     return dests
 
 
-def synthesize_logical_gate(stabilizers, logical_xs, logical_zs,
-                            target: stim.Tableau) -> stim.Circuit:
-    """Circuit implementing `target` (a k-qubit Clifford on the logical qubits)
-    for the code, by tableau algebra. stabilizers must be independent."""
+def synthesize_logical_gate(
+    stabilizers: list[stim.PauliString],
+    logical_xs: list[stim.PauliString],
+    logical_zs: list[stim.PauliString],
+    target: stim.Tableau,
+) -> stim.Circuit:
+    """Circuit implementing `target` (a k-qubit Clifford on the logical qubits) for the code, by tableau algebra.
 
+    stabilizers must be independent.
+    """
     max_n = max([len(s) for s in stabilizers])
     for stabilizer in stabilizers:
         assert len(stabilizer) == max_n, f"Stabilizer {stabilizer} has length {len(stabilizer)} < maximum {max_n}."
@@ -92,7 +97,7 @@ def synthesize_logical_gate(stabilizers, logical_xs, logical_zs,
     zs_out = list(stabilizers) + list(logical_zs)
     frame = stim.Tableau.from_conjugated_generators(xs=xs_out, zs=zs_out)
 
-    embedded = stim.Tableau(n)                    # target on the logical-qubit block r..n-1
+    embedded = stim.Tableau(n)  # target on the logical-qubit block r..n-1
     embedded.append(target, list(range(r, n)))
     u = frame * embedded * frame.inverse()
     return u.to_circuit("elimination")

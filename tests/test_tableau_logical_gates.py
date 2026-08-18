@@ -12,7 +12,9 @@ import numpy as np
 import stim
 
 from satisfying.tableau_logical_gates import (
-    logical_cx, logical_h, synthesize_logical_gate,
+    logical_cx,
+    logical_h,
+    synthesize_logical_gate,
 )
 
 STABS = [stim.PauliString("XXXX"), stim.PauliString("ZZZZ")]
@@ -27,7 +29,7 @@ def _symvec(p):
 
 
 def _rank(M):
-    M = (M.copy() % 2)
+    M = M.copy() % 2
     r = 0
     for c in range(M.shape[1]):
         piv = [i for i in range(r, M.shape[0]) if M[i, c]]
@@ -49,11 +51,11 @@ def _in_stabilizer_group(p):
 class TestTableauLogicalGates(unittest.TestCase):
     def _verify(self, circ, expected_x, expected_z):
         u = circ.to_tableau()
-        for s in STABS:                          # codespace preserved, exactly (+1)
+        for s in STABS:  # codespace preserved, exactly (+1)
             img = u(s)
             self.assertEqual(img.sign, 1)
             self.assertTrue(_in_stabilizer_group(img))
-        for i in range(2):                       # logical action exact, mod stabilizers
+        for i in range(2):  # logical action exact, mod stabilizers
             tx = u(XL[i]) * expected_x[i]
             tz = u(ZL[i]) * expected_z[i]
             self.assertEqual(tx.sign, 1)

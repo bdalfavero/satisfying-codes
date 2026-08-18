@@ -1,17 +1,29 @@
 from math import comb
+
 import numpy as np
 
+
 def crit_value(
-    n, r, M, k, w,
-    c0=np.exp(1.189766), A=np.exp(-1.768717), a=1.007879, b=1.774860, c=1.851453, d=-0.337051, e=-0.436125
+    n,
+    r,
+    M,
+    k,
+    w,
+    c0=np.exp(1.189766),
+    A=np.exp(-1.768717),
+    a=1.007879,
+    b=1.774860,
+    c=1.851453,
+    d=-0.337051,
+    e=-0.436125,
 ):
-    return c0 + A * n ** a * r ** b * (np.log(M)) ** c * k ** d * w ** e
+    return c0 + A * n**a * r**b * (np.log(M)) ** c * k**d * w**e
 
 
 def num_errors(n, d):
     total = 0
     for w in range(d):
-        total += 3 ** w * comb(n, w)
+        total += 3**w * comb(n, w)
     return total
 
 

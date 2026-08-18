@@ -12,10 +12,8 @@ single-layer model did not.
 import stim
 
 
-def circuit_level_noise(circuit: stim.Circuit, p: float,
-                        measure_p: float | None = None) -> stim.Circuit:
-    """A copy of `circuit` with depolarizing noise after every gate and a
-    readout flip on every measurement.
+def circuit_level_noise(circuit: stim.Circuit, p: float, measure_p: float | None = None) -> stim.Circuit:
+    """Return a copy of `circuit` with depolarizing noise after every gate and a readout flip on every measurement.
 
     Arguments:
     circuit - The noiseless circuit (gates, resets, measurements).
@@ -24,8 +22,8 @@ def circuit_level_noise(circuit: stim.Circuit, p: float,
 
     Returns:
     The noisy circuit. Noise instructions already present are passed through.
-    """
 
+    """
     if measure_p is None:
         measure_p = p
     out = stim.Circuit()
@@ -42,7 +40,7 @@ def circuit_level_noise(circuit: stim.Circuit, p: float,
             qubits = [t.qubit_value for t in targets if t.is_qubit_target]
             if gate.is_two_qubit_gate:
                 for i in range(0, len(qubits), 2):
-                    out.append("DEPOLARIZE2", qubits[i:i + 2], p)
+                    out.append("DEPOLARIZE2", qubits[i : i + 2], p)
             else:
                 out.append("DEPOLARIZE1", qubits, p)
         elif inst.name in ("R", "RX", "RY"):

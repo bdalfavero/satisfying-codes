@@ -1,5 +1,5 @@
-import pickle
 import json
+import pickle
 
 with open("surface_codes.pkl", "rb") as f:
     codes = pickle.load(f)
@@ -12,4 +12,3 @@ for code in codes:
 
 with open("surface_codes.json", "w") as f:
     json.dump(all_code_strs, f)
-
