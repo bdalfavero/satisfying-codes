@@ -1,13 +1,9 @@
 import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.colors as mcolors
 import pandas as pd
-import random
 import time
-import itertools
 
 import stim
-from encoded.sat import enumerate_errors, discover_code_from_errors
+from encoded.sat import discover_code_from_errors
 from functools import lru_cache
 
 @lru_cache(None)
@@ -19,21 +15,21 @@ def all_weight_w_errors(n, w):
         return ()
 
     if n == 0:
-        return (stim.PauliString(''.join('')),) if w == 0 else ()
+        return (stim.PauliString("".join("")),) if w == 0 else ()
 
     errors = []
     # print(errors)
     # Last qubit is I
     #if n > 1:
     for e in all_weight_w_errors(n - 1, w):
-        errors.append(e + stim.PauliString(''.join('I')))
+        errors.append(e + stim.PauliString("".join("I")))
 
     # Last qubit is X, Y, or Z
     for e in all_weight_w_errors(n - 1, w - 1):
-        errors.append(e + stim.PauliString(''.join('X')))
-        errors.append(e + stim.PauliString(''.join('Y')))
-        errors.append(e + stim.PauliString(''.join('Z')))
-        
+        errors.append(e + stim.PauliString("".join("X")))
+        errors.append(e + stim.PauliString("".join("Y")))
+        errors.append(e + stim.PauliString("".join("Z")))
+
     return tuple(errors)
 
 @lru_cache(None)
@@ -49,7 +45,7 @@ def all_weight_up_to_w_errors_except_I(n, w):
     errors = []
     for d in range(w+1):
         errors.extend(weight_errors[d])
-            
+
     #print(f"Number of errors: {len(errors)}")
     # removes identity, which is always the first generated Pauli
     errors.pop(0)
@@ -92,14 +88,14 @@ def run_code_detection_experiment(
 
     for n in sorted(n_values):
 
-        print(f'running n={n}...', flush=True)
+        print(f"running n={n}...", flush=True)
 
         for d in d_values:
 
             if d > n:
                 continue
 
-            print(f'running n={n}, d={d}...', flush=True)
+            print(f"running n={n}, d={d}...", flush=True)
 
             for k in sorted(k_values):
 
@@ -107,7 +103,7 @@ def run_code_detection_experiment(
                     continue
 
                 print(
-                    f'running n={n}, d={d}, k={k}...',
+                    f"running n={n}, d={d}, k={k}...",
                     flush=True
                 )
 
@@ -306,9 +302,9 @@ if __name__ == "__main__":
     d_list = [3]
     try:
         df_old = pd.read_csv("data/finding_codes_d_3_n_1_5.csv")
-    except:
+    except (FileNotFoundError, OSError):
         df_old=None
-    df = run_code_detection_experiment(n_list,k_list,d_list,solver_name='maple',df=df_old)
+    df = run_code_detection_experiment(n_list,k_list,d_list,solver_name="maple",df=df_old)
     # df.to_csv("finding_codes_d_3_n_1_5.csv",index=False)
     # df.to_csv("finding_codes_d_3_n_6_7.csv",index=False)
     df.to_csv("data/finding_codes_d_3_n_8_10.csv",index=False)

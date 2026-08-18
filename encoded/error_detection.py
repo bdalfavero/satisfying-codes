@@ -1,14 +1,13 @@
-from typing import Callable
+from collections.abc import Callable
 from copy import deepcopy
 import numpy as np
 import stim
 import cirq
 import stimcirq
-import qsimcirq
 from encoded.tableau_logical_gates import (
     logical_cx, logical_h, synthesize_logical_gate,
 )
-from encoded.utils import get_observables, stim_bits_to_floats, stim_pauli_string_to_cirq
+from encoded.utils import stim_pauli_string_to_cirq
 
 def pauli_string_measure_circuit(pstring: stim.PauliString, ancilla: int) -> stim.Circuit:
     """Generate a circuit that measures a PauliString.
@@ -121,19 +120,19 @@ def multi_round_error_detection(
 
 def pauli_string_to_gates_circuit(pauli_str: stim.PauliString) -> stim.Circuit:
     circuit = stim.Circuit()
-    
+
     # Append X gates
-    for qubit in pauli_str.pauli_indices('X'):
+    for qubit in pauli_str.pauli_indices("X"):
         circuit.append("X", qubit)
-        
+
     # Append Y gates
-    for qubit in pauli_str.pauli_indices('Y'):
+    for qubit in pauli_str.pauli_indices("Y"):
         circuit.append("Y", qubit)
-        
+
     # Append Z gates
-    for qubit in pauli_str.pauli_indices('Z'):
+    for qubit in pauli_str.pauli_indices("Z"):
         circuit.append("Z", qubit)
-        
+
     return circuit
 
 
@@ -268,7 +267,7 @@ def simulate_cirq_error_detection(
     ancillae: list[cirq.Qid] | None=None, use_explicit: bool=True
 ) -> float:
     """Simulate a logical circuit with error detection in cirq.
-    
+
     Arguments:
     prep_ckt - stim Circuit used to prepare the logical |0> state.
     logical_ckt - Representation of the logical circuit.
@@ -332,7 +331,7 @@ def cirq_error_detection_circuit(
 ) -> float:
     """Get the circuit for an error detection experiment, optionally turning off measurement
     gadgets.
-    
+
     Arguments:
     prep_ckt - stim Circuit used to prepare the logical |0> state.
     logical_ckt - Representation of the logical circuit.

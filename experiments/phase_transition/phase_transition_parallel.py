@@ -17,15 +17,15 @@ def all_weight_w_errors(n, w):
     errors = []
 
     for support in itertools.combinations(range(n), w):
-        for paulis in itertools.product(['X', 'Y', 'Z'], repeat=w):
+        for paulis in itertools.product(["X", "Y", "Z"], repeat=w):
 
-            error = ['I'] * n
+            error = ["I"] * n
 
             for i, p in zip(support, paulis):
                 error[i] = p
 
             errors.append(
-                stim.PauliString(''.join(error))
+                stim.PauliString("".join(error))
             )
 
     return errors
@@ -283,7 +283,7 @@ if __name__ == "__main__":
     n=5
     try:
         df = pd.read_csv("data/random_code_design.csv")
-    except:
+    except (FileNotFoundError, OSError):
         df = None
 
     df = run_code_design_experiment(

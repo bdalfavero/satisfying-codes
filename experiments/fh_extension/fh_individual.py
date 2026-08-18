@@ -5,8 +5,6 @@ import os
 import argparse
 import json
 import time
-from pathos.pools import ProcessPool as Pool
-import pandas as pd
 import stim
 from encoded.sat import increase_code_distance
 
@@ -52,7 +50,7 @@ if __name__ == "__main__":
     sat, _, num_vars, num_clauses = increase_code_distance(s2, 2, m)
     dt = time.time() - t0
     result = {
-        "n": n, "m": m, "sat": sat, 
+        "n": n, "m": m, "sat": sat,
         "dt": dt, "num_vars": num_vars, "num_clauses": num_clauses
     }
     outname = f"fh_extension_n{n}_m{m}.json"
