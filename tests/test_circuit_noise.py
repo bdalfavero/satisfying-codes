@@ -4,7 +4,7 @@ import unittest
 
 import stim
 
-from encoded.circuit_noise import circuit_level_noise
+from satisfying.circuit_noise import circuit_level_noise
 
 
 class TestCircuitLevelNoise(unittest.TestCase):

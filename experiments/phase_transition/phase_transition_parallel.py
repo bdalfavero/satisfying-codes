@@ -6,7 +6,7 @@ import itertools
 import multiprocessing as mp
 
 import stim
-from encoded.sat import discover_code_from_errors
+from satisfying.sat import discover_code_from_errors
 
 
 # ---------------------------------------------------------

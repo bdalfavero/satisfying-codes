@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import stim
-from encoded.stabilizer_code import StabilizerCode
+from satisfying.stabilizer_code import StabilizerCode
 
 class TestStimConversion(unittest.TestCase):
 

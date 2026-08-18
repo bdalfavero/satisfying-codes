@@ -10,7 +10,7 @@ import unittest
 
 import stim
 
-from encoded.sat import (
+from satisfying.sat import (
     _discover_code_xor, _min_weight_commuting, discover_code,
     discover_code_portfolio, enumerate_errors,
 )

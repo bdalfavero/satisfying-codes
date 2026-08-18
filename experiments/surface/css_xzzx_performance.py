@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import stim
 # from pycmsgen import Solver
-from encoded.sat import (
+from satisfying.sat import (
     _CnfBuilder, _CnfVarString, _symplectic_terms,
     _detect_or_trivial_clause
 )
@@ -11,7 +11,7 @@ from encoded.sat import (
 # from bias_surface_ler import exact_ler_xyz
 # from surface_scaling import checkerboard, hadamard, rotated_surface
 
-from encoded.surface_sampling import (
+from satisfying.surface_sampling import (
     checkerboard, hadamard, rotated_surface,
     exact_ler_xyz
 )

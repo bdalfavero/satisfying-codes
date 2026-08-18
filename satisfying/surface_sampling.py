@@ -1,7 +1,7 @@
 from itertools import product
 import stim
-from encoded.utils import get_observables
-from encoded.sat import (
+from satisfying.utils import get_observables
+from satisfying.sat import (
     _CnfVarString, _CnfBuilder, _symplectic_terms,
     _detect_or_trivial_clause
 )

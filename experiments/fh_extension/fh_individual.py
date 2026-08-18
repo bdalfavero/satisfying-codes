@@ -6,7 +6,7 @@ import argparse
 import json
 import time
 import stim
-from encoded.sat import increase_code_distance
+from satisfying.sat import increase_code_distance
 
 MAX_N = 100
 MAX_M = 20

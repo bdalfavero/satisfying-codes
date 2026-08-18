@@ -4,7 +4,7 @@ import argparse
 import pickle
 import stim
 from pycmsgen import Solver
-from encoded.sat import (
+from satisfying.sat import (
     enumerate_errors, assign_strings_from_model,
     _CnfBuilder, _CnfVarString, _symplectic_terms,
     _detect_or_trivial_clause

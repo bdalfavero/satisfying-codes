@@ -19,8 +19,8 @@ import pickle
 import matplotlib.pyplot as plt
 import stim
 
-from encoded.sat import enumerate_errors, register_tensor_product, solve_max_detection
-from encoded.stabilizer_code import StabilizerCode
+from satisfying.sat import enumerate_errors, register_tensor_product, solve_max_detection
+from satisfying.stabilizer_code import StabilizerCode
 
 N = 8
 M = 2
