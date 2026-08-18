@@ -43,7 +43,7 @@ def pauli_string_measure_circuit(pstring: stim.PauliString, ancilla: int) -> sti
     return total_ckt
 
 
-def _filter_results(final_measurements):
+def _filter_results(final_measurements: np.ndarray) -> np.ndarray:
     """Filter out measurements for which the syndrome is not all zero."""
     valid_measurements = []  # Bits from the observable for good shots.
     for row in final_measurements:
@@ -83,7 +83,7 @@ def multi_round_error_detection(
     observable: stim.PauliString,
     shots: int,
     use_measure_circuits: bool = False,
-    noise_model=None,
+    noise_model: Callable[[stim.Circuit], stim.Circuit] | None = None,
     measure_noise_rate: float = 0.0,
 ) -> np.ndarray:
     """Perform multiple logical operations, interspersed with rounds of error detection.
@@ -226,7 +226,7 @@ def _cirq_syndrome_circuit(stabilizers: list[stim.PauliString], offset: int = 0)
     return new_cirq_ckt
 
 
-def assert_cirq_pstring_is_diagonal(pstring: cirq.PauliString):
+def assert_cirq_pstring_is_diagonal(pstring: cirq.PauliString) -> None:
     for q, p in pstring.items():
         assert p == cirq.Z, f"Pauli string {pstring} is not diagonal."
 
@@ -302,7 +302,7 @@ def simulate_cirq_error_detection(
         ancillae = cirq.LineQubit.range(nq, nq + len(stabilizers) + 1)
     assert len(set(ancillae).intersection(observable.qubits)) == 0
 
-    def explicit_syndrome_circuit(offset: int):
+    def explicit_syndrome_circuit(offset: int) -> cirq.Circuit:
         meas_ckt = cirq.Circuit()
         for j, stab in enumerate(stabilizers):
             stab_cirq = stim_pauli_string_to_cirq(stab)
@@ -370,7 +370,7 @@ def cirq_error_detection_circuit(
         ancillae = cirq.LineQubit.range(nq, nq + len(stabilizers) + 1)
     assert len(set(ancillae).intersection(observable.qubits)) == 0
 
-    def explicit_syndrome_circuit(offset: int):
+    def explicit_syndrome_circuit(offset: int) -> cirq.Circuit:
         meas_ckt = cirq.Circuit()
         for j, stab in enumerate(stabilizers):
             stab_cirq = stim_pauli_string_to_cirq(stab)

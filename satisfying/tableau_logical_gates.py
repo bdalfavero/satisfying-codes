@@ -37,7 +37,7 @@ def _to_ps(v: np.ndarray, n: int) -> stim.PauliString:
     return stim.PauliString.from_numpy(xs=v[:n].astype(bool), zs=v[n:].astype(bool))
 
 
-def _solve_gf2(M: np.ndarray, b: np.ndarray):
+def _solve_gf2(M: np.ndarray, b: np.ndarray) -> np.ndarray:
     rows, cols = M.shape
     A = np.concatenate([M % 2, (b % 2).reshape(-1, 1)], axis=1).astype(np.uint8)
     piv = {}
@@ -58,7 +58,7 @@ def _solve_gf2(M: np.ndarray, b: np.ndarray):
     return x
 
 
-def _destabilizers(stabsym, normalizer, n, r):
+def _destabilizers(stabsym: list[np.ndarray], normalizer: list[np.ndarray], n: int, r: int) -> list[np.ndarray]:
     """Destabilizers D_i: D_i anticommutes S_i, commutes the rest, mutually commute."""
     M = np.array([_swap(g, n) for g in normalizer], dtype=np.uint8)
     dests = []
@@ -73,7 +73,12 @@ def _destabilizers(stabsym, normalizer, n, r):
     return dests
 
 
-def synthesize_logical_gate(stabilizers, logical_xs, logical_zs, target: stim.Tableau) -> stim.Circuit:
+def synthesize_logical_gate(
+    stabilizers: list[stim.PauliString],
+    logical_xs: list[stim.PauliString],
+    logical_zs: list[stim.PauliString],
+    target: stim.Tableau,
+) -> stim.Circuit:
     """Circuit implementing `target` (a k-qubit Clifford on the logical qubits) for the code, by tableau algebra.
 
     stabilizers must be independent.

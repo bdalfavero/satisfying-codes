@@ -1,6 +1,6 @@
 from itertools import combinations, product
 from time import perf_counter_ns
-from typing import Self
+from typing import TYPE_CHECKING, Self
 from warnings import warn
 
 import numpy as np
@@ -10,6 +10,9 @@ from pysat.formula import PYSAT_FALSE, PYSAT_TRUE, WCNF, And, Atom, Formula, IDP
 from pysat.solvers import Glucose3, Solver
 
 from satisfying.code_distance import code_distance
+
+if TYPE_CHECKING:
+    from multiprocessing.queues import Queue as MpQueue
 from satisfying.stabilizer_code import StabilizerCode
 
 
@@ -22,7 +25,7 @@ class VariableString:
 
     """
 
-    def __init__(self, n: int, idx: int, x_atoms: list[Atom] | None = None, z_atoms: list[Atom] | None = None):
+    def __init__(self, n: int, idx: int, x_atoms: list[Atom] | None = None, z_atoms: list[Atom] | None = None) -> None:
 
         assert idx >= 0
         if x_atoms is None:
@@ -83,29 +86,29 @@ class VariableString:
         return VariableString(n, idx, x_atoms, z_atoms)
 
     @property
-    def n(self):
+    def n(self) -> int:
         return self._n
 
     @property
-    def x_atoms(self):
+    def x_atoms(self) -> list[Atom]:
         return self._x_atoms
 
     @property
-    def z_atoms(self):
+    def z_atoms(self) -> list[Atom]:
         return self._z_atoms
 
     @property
-    def x_names(self):
+    def x_names(self) -> list:
         """Names assigned to x_atoms by pysat."""
         return [x_atom.name for x_atom in self._x_atoms]
 
     @property
-    def z_names(self):
+    def z_names(self) -> list:
         """Names assigned to z_atoms by pysat."""
         return [z_atom.name for z_atom in self._z_atoms]
 
     @property
-    def atoms(self):
+    def atoms(self) -> tuple[list[Atom], list[Atom]]:
         return (self._x_atoms, self._z_atoms)
 
     def assign_from_model(self, model: list[int]) -> tuple[np.ndarray, np.ndarray]:
@@ -175,11 +178,11 @@ class VariableString:
                 assignment.append(Neg(self._z_atoms[i]))
         return assignment
 
-    def non_weight_zero_constraint(self):
+    def non_weight_zero_constraint(self) -> Formula:
         """Build a formula that asserts that this string cannot be the identity."""
         return Or(*self._x_atoms, *self._z_atoms)
 
-    def new_qubit_constraint(self, inds: list[int]):
+    def new_qubit_constraint(self, inds: list[int]) -> Formula:
         """Build a formula that ensures that at least one of some subset of qubits has support in the Pauli string."""
         x_atoms = [self._x_atoms[i] for i in inds]
         z_atoms = [self._z_atoms[i] for i in inds]
@@ -304,13 +307,13 @@ def fixed_to_variable_commutation_constraint(row: np.ndarray, var_string: Variab
 class CommutationConstraint:
     """A constraints that says the new stabilizers should (anti-)commute with some set of Pauli strings."""
 
-    def __init__(self, strings: StabilizerCode, commutes: bool = True, all_commute: bool = True):
+    def __init__(self, strings: StabilizerCode, commutes: bool = True, all_commute: bool = True) -> None:
         self._strings = strings
         self._commutes = commutes
         self._all_commute = all_commute
 
     @property
-    def n(self):
+    def n(self) -> int:
         return self._strings.n
 
     def to_formula(self, var_string: VariableString) -> Formula:
@@ -332,7 +335,7 @@ class ErrorConstraint:
     There should be one of these contraints per error we wish to correct.
     """
 
-    def __init__(self, err: stim.PauliString, code: StabilizerCode | None = None):
+    def __init__(self, err: stim.PauliString, code: StabilizerCode | None = None) -> None:
         self._err = err
         self._code = code
         if self._code is not None:
@@ -359,10 +362,10 @@ class ErrorConstraint:
 
 
 class VarStringsCommuteConstraint:
-    def __init__(self, var_strings: list[VariableString]):
+    def __init__(self, var_strings: list[VariableString]) -> None:
         self._var_strings = var_strings
 
-    def to_formula(self):
+    def to_formula(self) -> Formula:
         if len(self._var_strings) <= 1:
             return PYSAT_TRUE
         else:
@@ -386,18 +389,18 @@ class _CnfBuilder:
     magnitude longer than the actual SAT solve.
     """
 
-    def __init__(self):
-        self.clauses = []
+    def __init__(self) -> None:
+        self.clauses: list[list[int]] = []
         self.num_vars = 0
 
     def new_var(self) -> int:
         self.num_vars += 1
         return self.num_vars
 
-    def add(self, clause: list[int]):
+    def add(self, clause: list[int]) -> None:
         self.clauses.append(clause)
 
-    def add_unsat(self):
+    def add_unsat(self) -> None:
         """Make the formula unsatisfiable."""
         v = self.new_var()
         self.add([v])
@@ -411,7 +414,7 @@ class _CnfBuilder:
         self.add([t, -a, -b])
         return t
 
-    def neg_literal(self, a: int | bool):
+    def neg_literal(self, a: int | bool) -> None:
         """Ensure this literal is False."""
         if not isinstance(a, bool):
             self.add([-a])
@@ -433,7 +436,7 @@ class _CnfBuilder:
             current = out
         return current
 
-    def assert_parity(self, literals: list[int], constant: bool, target: bool):
+    def assert_parity(self, literals: list[int], constant: bool, target: bool) -> None:
         """Assert XOR(literals) XOR constant == target."""
         want = constant != target
         if not literals:
@@ -443,14 +446,14 @@ class _CnfBuilder:
         out = self.xor_lit(literals)
         self.add([out] if want else [-out])
 
-    def parity_lit(self, literals: list[int], constant: bool):
+    def parity_lit(self, literals: list[int], constant: bool) -> tuple[int | None, bool | None]:
         """Literal equivalent to XOR(literals) XOR constant, or (None, constant) when there are no literals."""
         if not literals:
             return None, constant
         out = self.xor_lit(literals)
         return (out if not constant else -out), None
 
-    def assert_lex_le(self, us: list[int], vs: list[int]):
+    def assert_lex_le(self, us: list[int], vs: list[int]) -> None:
         """Assert the bit vector us is lexicographically <= vs.
 
         Sound symmetry breaking for interchangeable rows or columns: it removes
@@ -482,7 +485,7 @@ class _CnfVarString:
     Each x/z component per qubit is either a fixed bool or an integer CNF variable.
     """
 
-    def __init__(self, xs: list, zs: list):
+    def __init__(self, xs: list, zs: list) -> None:
         self.xs = xs
         self.zs = zs
         self.n = len(xs)
@@ -514,7 +517,7 @@ class _CnfVarString:
         return stim.PauliString.from_numpy(xs=np.array(xs, dtype=bool), zs=np.array(zs, dtype=bool))
 
 
-def _anticommute_terms(row_xs: np.ndarray, row_zs: np.ndarray, cvs: _CnfVarString):
+def _anticommute_terms(row_xs: np.ndarray, row_zs: np.ndarray, cvs: _CnfVarString) -> tuple[list[int], bool]:
     """Compute literals and constant parity of the symplectic product of a fixed row with a variable string.
 
     The row may be shorter than the variable string; missing qubits are identity.
@@ -537,7 +540,7 @@ def _anticommute_terms(row_xs: np.ndarray, row_zs: np.ndarray, cvs: _CnfVarStrin
     return literals, constant
 
 
-def _symplectic_terms(builder: _CnfBuilder, cvs1: _CnfVarString, cvs2: _CnfVarString):
+def _symplectic_terms(builder: _CnfBuilder, cvs1: _CnfVarString, cvs2: _CnfVarString) -> tuple[list[int], bool]:
     """Literals and constant parity of the symplectic product between two CNF variable strings."""
     literals = []
     constant = False
@@ -564,7 +567,7 @@ def _group_membership_clauses(
     err_xs: np.ndarray,
     err_zs: np.ndarray,
     n: int,
-):
+) -> None:
     """Add clauses asserting that selector implies group membership of the error.
 
     The group is generated by the variable strings and the fixed code rows, via
@@ -818,7 +821,7 @@ def _min_weight_commuting(stabilizers: list[stim.PauliString], n: int) -> tuple[
     zs = [pool.id() for _ in range(n)]
     wcnf = WCNF()
 
-    def commute_zero(literals: list[int]):
+    def commute_zero(literals: list[int]) -> None:
         # Assert XOR(literals) == 0 (the symplectic product is even) via a
         # Tseitin chain of fresh equivalence variables.
         if not literals:
@@ -869,7 +872,7 @@ def _add_anticommute_clause(builder: "_CnfBuilder", strings: list, err: stim.Pau
     return or_clause
 
 
-def _detection_clause(builder: "_CnfBuilder", strings: list, err: stim.PauliString):
+def _detection_clause(builder: "_CnfBuilder", strings: list, err: stim.PauliString) -> list[int] | None:
     """Build the clause forcing some string to anticommute with (detect) err.
 
     Returns None if a fixed component of some string already detects it
@@ -977,7 +980,7 @@ def increase_code_distance(
     return sat, stabilizers + new_stabilizers, num_vars, num_clauses
 
 
-def _bound_string_weight(builder: "_CnfBuilder", cvs, n: int, max_weight: int) -> None:
+def _bound_string_weight(builder: "_CnfBuilder", cvs: _CnfVarString, n: int, max_weight: int) -> None:
     """Constrain a generator to act non-trivially on at most max_weight qubits.
 
     This makes the code qLDPC (bounded check weight). Adds an indicator
@@ -1026,7 +1029,7 @@ def discover_code(
     symmetry: bool = False,
     seed_weight: int = 1,
     max_weight: int | None = None,
-) -> list[stim.PauliString]:
+) -> tuple[bool, list[stim.PauliString], int, int]:
     """Discover a code with the given parameters.
 
     All strings in the code are variable and the solver enforces that every error in the given error set is detectable
@@ -1125,13 +1128,13 @@ def discover_code(
 def discover_code_from_errors(
     n: int,
     k: int,
-    errors,
+    errors: list[stim.PauliString],
     solver_name: str = "maplecm",
     lazy: bool = True,
     symmetry: bool = False,
     seed_weight: int = 1,
     max_weight: int | None = None,
-    conflict_limit=None,
+    conflict_limit: int | None = None,
 ) -> list[stim.PauliString]:
     """Discover a code with the given parameters.
 
@@ -1415,29 +1418,29 @@ class _CmsBuilder:
     Gaussian elimination instead of unit propagation over Tseitin CNF.
     """
 
-    def __init__(self):
-        self.clauses = []
-        self.xor_clauses = []  # (literals, rhs)
+    def __init__(self) -> None:
+        self.clauses: list[list[int]] = []
+        self.xor_clauses: list[tuple[list[int], bool]] = []  # (literals, rhs)
         self.num_vars = 0
 
-    def new_var(self):
+    def new_var(self) -> int:
         self.num_vars += 1
         return self.num_vars
 
-    def and_lit(self, a, b):
+    def and_lit(self, a: int, b: int) -> int:
         t = self.new_var()
         self.clauses += [[-t, a], [-t, b], [t, -a, -b]]
         return t
 
-    def parity_var(self, literals):
+    def parity_var(self, literals: list[int]) -> int:
         r = self.new_var()
         self.xor_clauses.append((literals + [r], False))
         return r
 
-    def assert_parity(self, literals, target):
+    def assert_parity(self, literals: list[int], target: bool) -> None:
         self.xor_clauses.append((list(literals), target))
 
-    def assert_lex_le(self, us, vs):
+    def assert_lex_le(self, us: list[int], vs: list[int]) -> None:
         eq_prev = None
         for u, v in zip(us, vs):
             if eq_prev is None:
@@ -1457,7 +1460,7 @@ class _CmsBuilder:
             eq_prev = eq
 
 
-def _discover_code_xor(n: int, k: int, d: int, symmetry: bool = True):
+def _discover_code_xor(n: int, k: int, d: int, symmetry: bool = True) -> tuple[bool, list[stim.PauliString], int, int]:
     """Lazy discover_code with native XOR (CryptoMiniSat) and lex symmetry.
 
     Same cutting-plane loop and _min_weight_commuting cut-finder as discover_code,
@@ -1528,7 +1531,7 @@ def _discover_code_xor(n: int, k: int, d: int, symmetry: bool = True):
 PORTFOLIO_SOLVERS = ["maplecm", "cms-xor", "mergesat3", "cadical195"]
 
 
-def _portfolio_worker(n: int, k: int, d: int, solver_name: str, lazy: bool, queue) -> None:
+def _portfolio_worker(n: int, k: int, d: int, solver_name: str, lazy: bool, queue: "MpQueue") -> None:
     try:
         if solver_name == "cms-xor":
             result = _discover_code_xor(n, k, d)
@@ -1541,7 +1544,7 @@ def _portfolio_worker(n: int, k: int, d: int, solver_name: str, lazy: bool, queu
 
 def discover_code_portfolio(
     n: int, k: int, d: int, solvers: list[str] | None = None, lazy: bool = True, timeout: float | None = None
-):
+) -> tuple[str, tuple[bool, list[stim.PauliString], int, int]] | None:
     """Run discover_code with several SAT solvers in parallel; return the first to finish.
 
     Per-instance solver time varies by orders of magnitude on these problems
@@ -2025,7 +2028,7 @@ def solve_max_correction(
         return None, detected, []
     positives = set(lit for lit in model if lit > 0)
 
-    def satisfied(clause):
+    def satisfied(clause: list[int]) -> bool:
         return any((lit > 0 and lit in positives) or (lit < 0 and -lit not in positives) for lit in clause)
 
     confused_pairs = []
@@ -2217,7 +2220,7 @@ def solve_to_correct_errors(
             literals, constant = _symplectic_terms(builder, cvar_strings[i], cvar_strings[j])
             builder.assert_parity(literals, constant, False)
 
-    def add_nonzero_syndrome_or_member(err: stim.PauliString):
+    def add_nonzero_syndrome_or_member(err: stim.PauliString) -> None:
         """Require a non-zero syndrome or trivial action on the code space (membership in the stabilizer group).
 
         Called for errors whose syndrome under the fixed stabilizers is zero, so only the variable strings can
@@ -2269,7 +2272,7 @@ def solve_to_correct_errors(
     return [cvs.to_stim(positives) for cvs in cvar_strings]
 
 
-def _zx_parity_zero(builder: _CnfBuilder, cvs1: _CnfVarString, cvs2: _CnfVarString):
+def _zx_parity_zero(builder: _CnfBuilder, cvs1: _CnfVarString, cvs2: _CnfVarString) -> tuple[list[int], bool]:
     """Literals and constant parity of the inner product between Z and X parts of strings."""
     assert cvs1.n == cvs2.n
 
