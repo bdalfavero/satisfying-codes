@@ -24,7 +24,7 @@ logical witness.
 import numpy as np
 import stim
 from pysat.examples.rc2 import RC2
-from pysat.formula import IDPool, WCNF
+from pysat.formula import WCNF, IDPool
 
 
 def _to_symplectic(stab: stim.PauliString) -> np.ndarray:
@@ -82,19 +82,20 @@ def _in_span_gf2(rows: list[np.ndarray], v: np.ndarray) -> bool:
 
 
 def logical_operators(stabilizers: list[stim.PauliString]) -> list[stim.PauliString]:
-    """A basis of logical operators (representatives of N(S)/S).
+    """Return a basis of logical operators (representatives of N(S)/S).
 
     Returns 2k Paulis, where k = n - rank(stabilizers). Each commutes with every
     stabilizer and is independent of the stabilizer group; together they pair
     nondegenerately under the symplectic form, so a Pauli in N(S) is a stabilizer
-    iff it commutes with all of them."""
+    iff it commutes with all of them.
+    """
     n = len(stabilizers[0])
     G = np.array([_to_symplectic(s) for s in stabilizers], dtype=np.uint8)
     # symplectic-product constraint matrix: row i is generator i with x/z halves
     # swapped, so (M v)_i = symplectic_product(v, g_i).
     M = np.concatenate([G[:, n:], G[:, :n]], axis=1)
-    null_basis = _null_space_gf2(M)                      # spans N(S), dim n + k
-    independent = [g for g in G]                         # stabilizer rows
+    null_basis = _null_space_gf2(M)  # spans N(S), dim n + k
+    independent = [g for g in G]  # stabilizer rows
     logicals = []
     for b in null_basis:
         if not _in_span_gf2(independent, b):
@@ -112,7 +113,8 @@ def code_distance(stabilizers: list[stim.PauliString]) -> tuple[int, stim.PauliS
     """Exact distance: minimum weight of a nontrivial logical operator.
 
     Returns (distance, witness). The witness is a minimum-weight Pauli that
-    commutes with every stabilizer but is not in the stabilizer group."""
+    commutes with every stabilizer but is not in the stabilizer group.
+    """
     n = len(stabilizers[0])
     logicals = logical_operators(stabilizers)
     if not logicals:
@@ -168,6 +170,5 @@ def code_distance(stabilizers: list[stim.PauliString]) -> tuple[int, stim.PauliS
     positives = set(lit for lit in model if lit > 0)
     weight = sum(1 for i in range(n) if active[i] in positives)
     codes = {(0, 0): 0, (1, 0): 1, (1, 1): 2, (0, 1): 3}
-    mask = [codes[(1 if xs[i] in positives else 0, 1 if zs[i] in positives else 0)]
-            for i in range(n)]
+    mask = [codes[(1 if xs[i] in positives else 0, 1 if zs[i] in positives else 0)] for i in range(n)]
     return weight, stim.PauliString(mask)

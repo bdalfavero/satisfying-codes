@@ -1,10 +1,10 @@
 import stim
 
+
 def cb_prep_circuit(
     generators: list[stim.PauliString], logical_zs: list[stim.PauliString], cb_bools: list[bool]
 ) -> stim.Circuit:
     """Circuit to prepare a logical computational basis state."""
-
     assert len(logical_zs) == len(cb_bools)
 
     signed_zs = []

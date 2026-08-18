@@ -12,9 +12,9 @@ untailored code's scales like p^1.
 """
 
 import os
+import pickle
 import warnings
 from itertools import combinations
-import pickle
 
 import matplotlib.pyplot as plt
 import stim
@@ -77,9 +77,12 @@ def main():
         undetected_uniform.append(sum(r for r, d in zip(rate, detected_uniform) if not d))
         num_undetected_tailored.append(len([d for r, d in zip(rate, detected) if not d]) / len(errors))
         num_undetected_uniform.append(len([d for r, d in zip(rate, detected_uniform) if not d]) / len(errors))
-        print(f"eta={eta}: tailored {undetected_tailored[-1]:.2e} / "
-              f"untailored {undetected_uniform[-1]:.2e} "
-              f"({undetected_uniform[-1] / undetected_tailored[-1]:.1f}x)", flush=True)
+        print(
+            f"eta={eta}: tailored {undetected_tailored[-1]:.2e} / "
+            f"untailored {undetected_uniform[-1]:.2e} "
+            f"({undetected_uniform[-1] / undetected_tailored[-1]:.1f}x)",
+            flush=True,
+        )
 
     fig, ax = plt.subplots(figsize=(7, 4.6))
     ax.plot(ETAS, undetected_uniform, "s--", color="0.5", label="untailored (max detected count)")
@@ -114,10 +117,11 @@ def main():
         "undetected_uniform": undetected_uniform,
         "undetected_tailored": undetected_tailored,
         "num_undetected_uniform": num_undetected_uniform,
-        "num_undetected_tailored": num_undetected_tailored
+        "num_undetected_tailored": num_undetected_tailored,
     }
     with open("maxsat_tailoring_output.pkl", "wb") as f:
         pickle.dump(output_dict, f)
+
 
 if __name__ == "__main__":
     main()

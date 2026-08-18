@@ -1,7 +1,9 @@
 import argparse
 import pickle
+
 import numpy as np
 import pandas as pd
+
 from satisfying.surface_sampling import exact_ler_xyz
 
 P_YZ = 1e-2
@@ -10,8 +12,14 @@ N = 9
 K = 1
 D = 3
 FOOTPRINTS = [
-    {0, 1, 3, 4}, {4, 5, 7, 8}, {2, 5}, {3, 6},
-    {1, 2, 4, 5}, {3, 4, 6, 7}, {0, 1}, {7, 8},
+    {0, 1, 3, 4},
+    {4, 5, 7, 8},
+    {2, 5},
+    {3, 6},
+    {1, 2, 4, 5},
+    {3, 4, 6, 7},
+    {0, 1},
+    {7, 8},
 ]
 
 if __name__ == "__main__":
@@ -20,8 +28,10 @@ if __name__ == "__main__":
     parser.add_argument("output_fname", type=str, help="Output CSV filename.")
     parser.add_argument("--start", type=int, default=0, help="Starting index in the list of codes.")
     parser.add_argument(
-        "--end", type=int, default=-1,
-        help="Ending index in the list of codes. -1 or positive integer. Should suit python 0-based indexing."
+        "--end",
+        type=int,
+        default=-1,
+        help="Ending index in the list of codes. -1 or positive integer. Should suit python 0-based indexing.",
     )
     args = parser.parse_args()
     assert ".pkl" in args.codes_fname
@@ -30,7 +40,9 @@ if __name__ == "__main__":
 
     with open(args.codes_fname, "rb") as f:
         codes = pickle.load(f)
-    assert args.end == 0 or args.end < len(codes), f"Passed invalid value {args.end} for code list of length {len(codes)}."
+    assert args.end == 0 or args.end < len(codes), (
+        f"Passed invalid value {args.end} for code list of length {len(codes)}."
+    )
 
     # Get the final index for the range.
     if args.end == -1:
@@ -39,8 +51,8 @@ if __name__ == "__main__":
         true_end = args.end + 1
 
     # Get LER for all codes all codes (discovered, CSS, XZZX).
-    records = [] # Dataframe with columns (code, eta, LER)
-    for eta in np.linspace(1., 10., num=10):
+    records = []  # Dataframe with columns (code, eta, LER)
+    for eta in np.linspace(1.0, 10.0, num=10):
         print(f"eta = {eta:4.5e}")
         p_x = eta * P_YZ
         p_yz = P_YZ

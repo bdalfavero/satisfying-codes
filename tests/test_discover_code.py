@@ -11,8 +11,11 @@ import unittest
 import stim
 
 from satisfying.sat import (
-    _discover_code_xor, _min_weight_commuting, discover_code,
-    discover_code_portfolio, enumerate_errors,
+    _discover_code_xor,
+    _min_weight_commuting,
+    discover_code,
+    discover_code_portfolio,
+    enumerate_errors,
 )
 
 
@@ -23,8 +26,7 @@ def detects_all_low_weight(stabilizers, n, d):
 
 
 def mutually_commute(stabilizers):
-    return all(stabilizers[i].commutes(stabilizers[j])
-               for i in range(len(stabilizers)) for j in range(i))
+    return all(stabilizers[i].commutes(stabilizers[j]) for i in range(len(stabilizers)) for j in range(i))
 
 
 class TestDiscoverCode(unittest.TestCase):
@@ -44,8 +46,7 @@ class TestDiscoverCode(unittest.TestCase):
             sat, stabilizers, _, _ = discover_code(n, k, d)
             self.assertTrue(sat, msg=f"[[{n},{k},{d}]] should be SAT")
             self.assertTrue(mutually_commute(stabilizers), msg=f"[[{n},{k},{d}]] commute")
-            self.assertTrue(detects_all_low_weight(stabilizers, n, d),
-                            msg=f"[[{n},{k},{d}]] detection")
+            self.assertTrue(detects_all_low_weight(stabilizers, n, d), msg=f"[[{n},{k},{d}]] detection")
 
     def test_known_sat(self):
         # [[4,2,2]] exists; the solver should find a distance-2 code on 4 qubits.
@@ -64,8 +65,7 @@ class TestDiscoverCode(unittest.TestCase):
         # qubits, and the code is still valid (commutes, detects all weight < d).
         sat, stabilizers, _, _ = discover_code(10, 2, 3, max_weight=4)
         self.assertTrue(sat)
-        self.assertTrue(all(s.weight <= 4 for s in stabilizers),
-                        msg=f"weights {[s.weight for s in stabilizers]}")
+        self.assertTrue(all(s.weight <= 4 for s in stabilizers), msg=f"weights {[s.weight for s in stabilizers]}")
         self.assertTrue(mutually_commute(stabilizers))
         self.assertTrue(detects_all_low_weight(stabilizers, 10, 3))
 
@@ -87,8 +87,9 @@ class TestDiscoverCode(unittest.TestCase):
                 sat, stabilizers, _, _ = discover_code(n, k, d, seed_weight=sw)
                 self.assertEqual(base, sat, msg=f"[[{n},{k},{d}]] seed={sw}")
                 if sat:
-                    self.assertTrue(detects_all_low_weight(stabilizers, n, d),
-                                    msg=f"[[{n},{k},{d}]] seed={sw} detection")
+                    self.assertTrue(
+                        detects_all_low_weight(stabilizers, n, d), msg=f"[[{n},{k},{d}]] seed={sw} detection"
+                    )
 
     def test_portfolio_matches_single_solver(self):
         # The portfolio must return the same SAT/UNSAT answer as a single solver.
@@ -107,8 +108,7 @@ class TestDiscoverCode(unittest.TestCase):
             self.assertEqual(sat_xor, sat_def, msg=f"[[{n},{k},{d}]]")
             if sat_xor:
                 self.assertTrue(mutually_commute(stabilizers), msg=f"[[{n},{k},{d}]] commute")
-                self.assertTrue(detects_all_low_weight(stabilizers, n, d),
-                                msg=f"[[{n},{k},{d}]] detection")
+                self.assertTrue(detects_all_low_weight(stabilizers, n, d), msg=f"[[{n},{k},{d}]] detection")
 
     def test_min_weight_commuting_matches_brute_force(self):
         # The cut-finder must return the true minimum-weight nonzero Pauli that
@@ -123,8 +123,7 @@ class TestDiscoverCode(unittest.TestCase):
             self.assertTrue(all(witness.commutes(s) for s in stabilizers))
             brute = None
             for w in range(1, n + 1):
-                hits = [e for e in enumerate_errors(n, w)
-                        if all(e.commutes(s) for s in stabilizers)]
+                hits = [e for e in enumerate_errors(n, w) if all(e.commutes(s) for s in stabilizers)]
                 if hits:
                     brute = w
                     break

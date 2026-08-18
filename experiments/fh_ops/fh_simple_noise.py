@@ -23,7 +23,9 @@ import stim
 from satisfying.error_detection import multi_round_error_detection
 from satisfying.prep_circuit import cb_prep_circuit
 from satisfying.tableau_logical_gates import (
-    logical_cx, logical_h, synthesize_logical_gate,
+    logical_cx,
+    logical_h,
+    synthesize_logical_gate,
 )
 from satisfying.utils import get_observables, stim_bits_to_floats
 
@@ -35,14 +37,13 @@ PNG_PATH = os.path.join(HERE, "simple_noise.png")
 CODES = [("bare", "C0"), ("d1", "C1"), ("d2", "C2")]
 NOISE_RATES = np.linspace(1e-8, 1e-1, num=10)
 SHOTS = int(2e5)
-MIN_ACCEPT = 0.002       # below this the accepted-shot expectation is just noise
+MIN_ACCEPT = 0.002  # below this the accepted-shot expectation is just noise
 
 
 def pad(strings):
     """Pad Pauli strings with identities to a common length."""
     n = max(len(s) for s in strings)
-    return [s + stim.PauliString("_" * (n - len(s))) if len(s) < n else s
-            for s in strings]
+    return [s + stim.PauliString("_" * (n - len(s))) if len(s) < n else s for s in strings]
 
 
 def adjust_lengths(strings: list[stim.PauliString]) -> list[stim.PauliString]:
@@ -97,9 +98,7 @@ def run_code(stabilizers):
     for p in NOISE_RATES:
         noisy_h_bar = with_noise(h_bar, p)
         noisy_cx_bar = with_noise(cx_bar, p)
-        bits = multi_round_error_detection(
-            prep, [noisy_h_bar, noisy_cx_bar], stabilizers, observable, SHOTS
-        )
+        bits = multi_round_error_detection(prep, [noisy_h_bar, noisy_cx_bar], stabilizers, observable, SHOTS)
         exps.append(float(np.average(stim_bits_to_floats(bits))) if len(bits) else np.nan)
         accepts.append(len(bits) / SHOTS)
     return exps, accepts

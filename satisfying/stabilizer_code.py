@@ -1,8 +1,8 @@
-import stim
 import numpy as np
+import stim
+
 
 class StabilizerCode:
-
     def __init__(self, check_matrix: np.ndarray):
         assert check_matrix.shape[1] % 2 == 0
         self._check_matrix = check_matrix
@@ -30,16 +30,17 @@ class StabilizerCode:
     def to_stim(self) -> list[stim.PauliString]:
         stabilizers = []
         for row in self.check_matrix:
-            xs, zs = row[:self.n], row[self.n:]
+            xs, zs = row[: self.n], row[self.n :]
             stabilizers.append(stim.PauliString.from_numpy(xs=xs, zs=zs))
         return stabilizers
 
     def pad(self, m: int):
         """Pad the Pauli strings with m identity operators at the end, e.g.
-        <ZZI, IZZ> -> <ZZIII, IZZII> for m = 2."""
 
-        xs = self.check_matrix[:, :self.n]
-        zs = self.check_matrix[:, self.n:]
+        <ZZI, IZZ> -> <ZZIII, IZZII> for m = 2.
+        """
+        xs = self.check_matrix[:, : self.n]
+        zs = self.check_matrix[:, self.n :]
         if m == 0:
             new_xs = xs
             new_zs = zs

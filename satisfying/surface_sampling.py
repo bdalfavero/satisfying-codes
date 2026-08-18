@@ -1,15 +1,20 @@
 from itertools import product
+
 import stim
+
+from satisfying.sat import _CnfBuilder, _CnfVarString, _detect_or_trivial_clause, _symplectic_terms
 from satisfying.utils import get_observables
-from satisfying.sat import (
-    _CnfVarString, _CnfBuilder, _symplectic_terms,
-    _detect_or_trivial_clause
-)
 
 N = 9
 FOOTPRINTS = [
-    {0, 1, 3, 4}, {4, 5, 7, 8}, {2, 5}, {3, 6},
-    {1, 2, 4, 5}, {3, 4, 6, 7}, {0, 1}, {7, 8},
+    {0, 1, 3, 4},
+    {4, 5, 7, 8},
+    {2, 5},
+    {3, 6},
+    {1, 2, 4, 5},
+    {3, 4, 6, 7},
+    {0, 1},
+    {7, 8},
 ]
 
 
@@ -37,8 +42,7 @@ def build(mode, builder):
         for cvs in strings:
             act = {}
             for q in range(N):
-                comps = [c for c in (cvs.xs[q], cvs.zs[q])
-                         if isinstance(c, int) and not isinstance(c, bool)]
+                comps = [c for c in (cvs.xs[q], cvs.zs[q]) if isinstance(c, int) and not isinstance(c, bool)]
                 a = builder.new_var()
                 builder.add([-a, *comps])
                 for c in comps:
@@ -53,7 +57,6 @@ def build(mode, builder):
 
 def get_surface_clauses(errors: list[stim.PauliString]) -> tuple[list[list[int]], list[_CnfVarString]]:
     """Get clauses for discovering a surface-like code that detects the chosen errors."""
-
     builder = _CnfBuilder()
     strings = build("surface", builder)
     for i in range(len(strings)):
@@ -69,7 +72,6 @@ def get_surface_clauses(errors: list[stim.PauliString]) -> tuple[list[list[int]]
 
 def sol_to_model(sol: list[None | bool]) -> list[int]:
     """Convert a list of booleans into a list of integers."""
-
     sol_ints = []
     for i, solution_bit in enumerate(sol):
         if solution_bit is not None:
@@ -81,11 +83,13 @@ def sol_to_model(sol: list[None | bool]) -> list[int]:
 
 
 def exact_ler_xyz(stabs, p_x, p_y, p_z, basis):
-    """Exact MLD logical error rate for the [[9,1]] code, protecting the
-    basis logical (Z_L for Z-basis memory, X_L for X-basis)."""
+    """Compute the exact MLD logical error rate for the [[9,1]] code.
+
+    Protects the basis logical (Z_L for Z-basis memory, X_L for X-basis).
+    """
     logicals = get_observables(stabs)
     xL, zL = logicals[0]
-    obs = zL if basis == "Z" else xL           # the measured logical
+    obs = zL if basis == "Z" else xL  # the measured logical
     # syndrome of a Pauli = anticommutation pattern with the 8 stabilizers;
     # logical flip iff it anticommutes with... the OBSERVED logical flips when
     # the error anticommutes with obs.
@@ -93,11 +97,12 @@ def exact_ler_xyz(stabs, p_x, p_y, p_z, basis):
     # (syndrome, flips_obs) and accumulate probability. MLD per syndrome picks
     # flip=0/1 with larger mass; LER = total mass of the losing halves.
     n = N
+
     # Represent each Pauli by (x_int, z_int) for fast symplectic products.
     def to_int(a):
         xs, zs = a
-        return (int(sum(1 << i for i in range(n) if xs[i])),
-                int(sum(1 << i for i in range(n) if zs[i])))
+        return (int(sum(1 << i for i in range(n) if xs[i])), int(sum(1 << i for i in range(n) if zs[i])))
+
     stab_i = [to_int(s.to_numpy()) for s in stabs]
     obs_i = to_int(obs.to_numpy())
 
@@ -109,7 +114,7 @@ def exact_ler_xyz(stabs, p_x, p_y, p_z, basis):
 
     masses = {}
     p_id = 1.0 - (p_x + p_y + p_z)
-    probs = (p_id, p_x, p_y, p_z)            # I, X, Y, Z per qubit
+    probs = (p_id, p_x, p_y, p_z)  # I, X, Y, Z per qubit
     # iterate over all 4^9 paulis via digits
     for digits in product(range(4), repeat=n):
         x = z = 0
@@ -137,10 +142,14 @@ def exact_ler_xyz(stabs, p_x, p_y, p_z, basis):
         ler += min(m0, m1)
     return ler
 
+
 def rotated_surface(d):
     """Rotated distance-d surface code stabilizers on a d x d data grid.
+
     Bulk face (i,j) covers (i,j),(i,j+1),(i+1,j),(i+1,j+1); Z if (i+j) even else
-    X. Weight-2 boundary: Z on right/left edges, X on top/bottom edges."""
+    X. Weight-2 boundary: Z on right/left edges, X on top/bottom edges.
+    """
+
     def idx(r, c):
         return r * d + c
 
@@ -162,14 +171,14 @@ def rotated_surface(d):
             qs = [idx(i, j), idx(i, j + 1), idx(i + 1, j), idx(i + 1, j + 1)]
             stabs.append(z(qs) if (i + j) % 2 == 0 else x(qs))
     for i in range(d - 1):
-        if i % 2 == 0:                                   # right edge, Z
+        if i % 2 == 0:  # right edge, Z
             stabs.append(z([idx(i, d - 1), idx(i + 1, d - 1)]))
-        else:                                            # left edge, Z
+        else:  # left edge, Z
             stabs.append(z([idx(i, 0), idx(i + 1, 0)]))
     for j in range(d - 1):
-        if j % 2 == 0:                                   # top edge, X
+        if j % 2 == 0:  # top edge, X
             stabs.append(x([idx(0, j), idx(0, j + 1)]))
-        else:                                            # bottom edge, X
+        else:  # bottom edge, X
             stabs.append(x([idx(d - 1, j), idx(d - 1, j + 1)]))
     return stabs
 
