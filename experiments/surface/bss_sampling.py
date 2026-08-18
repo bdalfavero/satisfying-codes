@@ -2,12 +2,17 @@
 
 import argparse
 import pickle
+
 import stim
 from pycmsgen import Solver
+
 from satisfying.sat import (
-    enumerate_errors, assign_strings_from_model,
-    _CnfBuilder, _CnfVarString, _symplectic_terms,
-    _detect_or_trivial_clause
+    _CnfBuilder,
+    _CnfVarString,
+    _detect_or_trivial_clause,
+    _symplectic_terms,
+    assign_strings_from_model,
+    enumerate_errors,
 )
 
 P_YZ = 1e-2
@@ -16,8 +21,14 @@ N = 9
 K = 1
 D = 3
 FOOTPRINTS = [
-    {0, 1, 3, 4}, {4, 5, 7, 8}, {2, 5}, {3, 6},
-    {1, 2, 4, 5}, {3, 4, 6, 7}, {0, 1}, {7, 8},
+    {0, 1, 3, 4},
+    {4, 5, 7, 8},
+    {2, 5},
+    {3, 6},
+    {1, 2, 4, 5},
+    {3, 4, 6, 7},
+    {0, 1},
+    {7, 8},
 ]
 
 
@@ -45,8 +56,7 @@ def build(mode, builder):
         for cvs in strings:
             act = {}
             for q in range(N):
-                comps = [c for c in (cvs.xs[q], cvs.zs[q])
-                         if isinstance(c, int) and not isinstance(c, bool)]
+                comps = [c for c in (cvs.xs[q], cvs.zs[q]) if isinstance(c, int) and not isinstance(c, bool)]
                 a = builder.new_var()
                 builder.add([-a, *comps])
                 for c in comps:
@@ -88,12 +98,13 @@ def sol_to_model(sol: list[None | bool]) -> list[int]:
     return sol_ints
 
 
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("num_samples", type=int, help="Number of codes to sample.")
     parser.add_argument("--seed", type=int, default=15, help="Seed for RNG.")
-    parser.add_argument("--output-fname", type=str, default="surface_codes.pkl", help="Output pickle filename for codes.")
+    parser.add_argument(
+        "--output-fname", type=str, default="surface_codes.pkl", help="Output pickle filename for codes."
+    )
     args = parser.parse_args()
     assert args.num_samples > 0
     assert ".pkl" in args.output_fname

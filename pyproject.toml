@@ -49,13 +49,33 @@ target-version = "py310"
 extend-exclude = ["*.ipynb"]
 
 [tool.ruff.lint]
-# F: pyflakes (unused imports/variables, undefined names)
-# E/W: pycodestyle errors and warnings (W291/W293 catch trailing whitespace)
-# UP: pyupgrade (UP006/UP035 enforce native list/tuple/dict over typing.List/...)
-# Q: flake8-quotes (enforce double quotes consistently)
-select = ["F", "E4", "E7", "E9", "W", "UP006", "UP035", "Q"]
+# Rule families follow the toqito configuration:
+# I -- isort, E/W -- pycodestyle, D -- pydocstyle, PL -- pylint, F -- pyflakes
+select = ["I", "E", "W", "D", "PL", "F"]
+ignore = [
+    # Missing-docstring rules: much of this research code is undocumented, and
+    # writing docstrings belongs in a dedicated pass, not a lint commit.
+    "D1",
+    # Param descriptions are incomplete across the package; enabling D417
+    # belongs with the docstring pass, together with D1.
+    "D417",
+    # Same exclusions as toqito, for the same reasons:
+    "D203",     # incompatible with D211
+    "D213",     # incompatible with D212
+    "D407",     # ==== section underlines misread as missing
+    "D416",     # adds stray colons after section headings under --fix
+    "PLR0911",  # too many returns
+    "PLR0912",  # too many branches
+    "PLR0913",  # too many arguments
+    "PLR0917",  # too many positional arguments (same family as PLR0913)
+    "PLR0915",  # too many statements
+    "PLR2004",  # magic-value comparisons; solver code is full of small constants
+    "E203",     # whitespace before ':', conflicts with the formatter
+]
 
-[tool.ruff.lint.flake8-quotes]
-inline-quotes = "double"
-multiline-quotes = "double"
-docstring-quotes = "double"
+[tool.ruff.lint.per-file-ignores]
+# Experiment scripts and tests are exercised code, not library surface.
+"experiments/*" = ["D", "PLW", "PLC"]
+"tests/*" = ["D", "PLR", "PLC"]
+# Deliberate lazy import: pycryptosat is a heavy optional solver backend.
+"satisfying/sat.py" = ["PLC0415"]

@@ -1,10 +1,12 @@
 import unittest
-import scipy.linalg as la
+
 import cirq
+import scipy.linalg as la
+
 from satisfying.error_detection import cirq_z_pstring_rotation
 
-class TestZRotation(unittest.TestCase):
 
+class TestZRotation(unittest.TestCase):
     def test_single_rz(self):
         q = cirq.LineQubit(0)
         ps = cirq.Z.on(q)
@@ -20,7 +22,7 @@ class TestZRotation(unittest.TestCase):
         rads = 0.3
         real_ckt = cirq_z_pstring_rotation(ps, rads)
         real_unitary = cirq.unitary(real_ckt)
-        target_unitary = la.expm(-1.j * cirq.unitary(ps) * rads / 2)
+        target_unitary = la.expm(-1.0j * cirq.unitary(ps) * rads / 2)
         self.assertTrue(la.norm(real_unitary - target_unitary) <= 1e-6)
 
     def test_threeq_rz(self):
@@ -29,9 +31,8 @@ class TestZRotation(unittest.TestCase):
         rads = 0.3
         real_ckt = cirq_z_pstring_rotation(ps, rads)
         real_unitary = cirq.unitary(real_ckt)
-        target_unitary = la.expm(-1.j * cirq.unitary(ps) * rads / 2)
+        target_unitary = la.expm(-1.0j * cirq.unitary(ps) * rads / 2)
         self.assertTrue(la.norm(real_unitary - target_unitary) <= 1e-6)
-
 
 
 if __name__ == "__main__":
