@@ -120,13 +120,15 @@ def stim_bits_to_floats(stim_bits: np.ndarray) -> np.ndarray:
     return np.array(floats)
 
 
-def pad(strings):
+def pad(strings: list[stim.PauliString]) -> list[stim.PauliString]:
     """Pad Pauli strings with identities to a common length."""
     n = max(len(s) for s in strings)
     return [s + stim.PauliString("_" * (n - len(s))) if len(s) < n else s for s in strings]
 
 
-def fix_signs(logicals):
+def fix_signs(
+    logicals: list[tuple[stim.PauliString, stim.PauliString]],
+) -> list[tuple[stim.PauliString, stim.PauliString]]:
     new_logicals = []
     for x, z in logicals:
         x_copy = x.copy()

@@ -18,16 +18,16 @@ FOOTPRINTS = [
 ]
 
 
-def grid(q):
+def grid(q: int) -> tuple[int, int]:
     return divmod(q, 3)
 
 
-def far(i, j):
+def far(i: int, j: int) -> bool:
     (ri, ci), (rj, cj) = grid(i), grid(j)
     return abs(ri - rj) > 1 or abs(ci - cj) > 1
 
 
-def build(mode, builder):
+def build(mode: str, builder: _CnfBuilder) -> list[_CnfVarString]:
     strings = [_CnfVarString.fresh(N, builder) for _ in range(len(FOOTPRINTS))]
     if mode == "surface":
         for cvs, fp in zip(strings, FOOTPRINTS):
@@ -82,7 +82,7 @@ def sol_to_model(sol: list[None | bool]) -> list[int]:
     return sol_ints
 
 
-def exact_ler_xyz(stabs, p_x, p_y, p_z, basis):
+def exact_ler_xyz(stabs: list[stim.PauliString], p_x: float, p_y: float, p_z: float, basis: str) -> float:
     """Compute the exact MLD logical error rate for the [[9,1]] code.
 
     Protects the basis logical (Z_L for Z-basis memory, X_L for X-basis).
@@ -99,17 +99,17 @@ def exact_ler_xyz(stabs, p_x, p_y, p_z, basis):
     n = N
 
     # Represent each Pauli by (x_int, z_int) for fast symplectic products.
-    def to_int(a):
+    def to_int(a: tuple) -> tuple[int, int]:
         xs, zs = a
         return (int(sum(1 << i for i in range(n) if xs[i])), int(sum(1 << i for i in range(n) if zs[i])))
 
     stab_i = [to_int(s.to_numpy()) for s in stabs]
     obs_i = to_int(obs.to_numpy())
 
-    def popcount(v):
+    def popcount(v: int) -> int:
         return bin(v).count("1")
 
-    def anti(p, q):
+    def anti(p: tuple[int, int], q: tuple[int, int]) -> int:
         return (popcount(p[0] & q[1]) ^ popcount(p[1] & q[0])) & 1
 
     masses = {}
@@ -143,23 +143,23 @@ def exact_ler_xyz(stabs, p_x, p_y, p_z, basis):
     return ler
 
 
-def rotated_surface(d):
+def rotated_surface(d: int) -> list[stim.PauliString]:
     """Rotated distance-d surface code stabilizers on a d x d data grid.
 
     Bulk face (i,j) covers (i,j),(i,j+1),(i+1,j),(i+1,j+1); Z if (i+j) even else
     X. Weight-2 boundary: Z on right/left edges, X on top/bottom edges.
     """
 
-    def idx(r, c):
+    def idx(r: int, c: int) -> int:
         return r * d + c
 
-    def z(qs):
+    def z(qs: list[int]) -> stim.PauliString:
         m = [0] * (d * d)
         for q in qs:
             m[q] = 3
         return stim.PauliString(m)
 
-    def x(qs):
+    def x(qs: list[int]) -> stim.PauliString:
         m = [0] * (d * d)
         for q in qs:
             m[q] = 1
@@ -183,7 +183,7 @@ def rotated_surface(d):
     return stabs
 
 
-def checkerboard(d):
+def checkerboard(d: int) -> list[bool]:
     mask = []
     for i in range(d * d):
         r, c = divmod(i, d)
@@ -191,7 +191,7 @@ def checkerboard(d):
     return mask
 
 
-def hadamard(pauli, mask):
+def hadamard(pauli: stim.PauliString, mask: list[bool]) -> stim.PauliString:
     m = []
     for i in range(len(pauli)):
         p = pauli[i]

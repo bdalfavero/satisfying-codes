@@ -3,23 +3,23 @@ import stim
 
 
 class StabilizerCode:
-    def __init__(self, check_matrix: np.ndarray):
+    def __init__(self, check_matrix: np.ndarray) -> None:
         assert check_matrix.shape[1] % 2 == 0
         self._check_matrix = check_matrix
 
     @property
-    def check_matrix(self):
+    def check_matrix(self) -> np.ndarray:
         return self._check_matrix
 
     @check_matrix.setter
-    def check_matrix(self, new_check_matrix):
+    def check_matrix(self, new_check_matrix: np.ndarray) -> None:
         self._check_matrix = new_check_matrix
 
     @property
-    def n(self):
+    def n(self) -> int:
         return self.check_matrix.shape[1] // 2
 
-    def from_stim(stabilizers: list[stim.PauliString]):
+    def from_stim(stabilizers: list[stim.PauliString]) -> "StabilizerCode":
         binary_vecs = []
         for stabilizer in stabilizers:
             xs, zs = stabilizer.to_numpy()
@@ -34,7 +34,7 @@ class StabilizerCode:
             stabilizers.append(stim.PauliString.from_numpy(xs=xs, zs=zs))
         return stabilizers
 
-    def pad(self, m: int):
+    def pad(self, m: int) -> None:
         """Pad the Pauli strings with m identity operators at the end, e.g.
 
         <ZZI, IZZ> -> <ZZIII, IZZII> for m = 2.
