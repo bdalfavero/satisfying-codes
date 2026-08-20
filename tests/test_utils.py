@@ -3,7 +3,7 @@ import unittest
 import cirq
 import stim
 
-from satisfying.utils import cirq_pauli_string_to_stim, stim_pauli_string_to_cirq
+from qodesign.utils import cirq_pauli_string_to_stim, stim_pauli_string_to_cirq
 
 
 class TestStimPauliToCirq(unittest.TestCase):

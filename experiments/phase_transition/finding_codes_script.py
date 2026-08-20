@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import stim
 
-from satisfying.sat import discover_code_from_errors
+from qodesign.sat import discover_code_from_errors
 
 
 @lru_cache(None)

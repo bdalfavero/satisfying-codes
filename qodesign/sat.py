@@ -9,11 +9,11 @@ from pysat.examples.rc2 import RC2, RC2Stratified
 from pysat.formula import PYSAT_FALSE, PYSAT_TRUE, WCNF, And, Atom, Formula, IDPool, Neg, Or, XOr
 from pysat.solvers import Glucose3, Solver
 
-from satisfying.code_distance import code_distance
+from qodesign.code_distance import code_distance
 
 if TYPE_CHECKING:
     from multiprocessing.queues import Queue as MpQueue
-from satisfying.stabilizer_code import StabilizerCode
+from qodesign.stabilizer_code import StabilizerCode
 
 
 class VariableString:

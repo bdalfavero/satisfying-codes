@@ -10,7 +10,7 @@ import unittest
 
 import stim
 
-from satisfying.sat import (
+from qodesign.sat import (
     _discover_code_xor,
     _min_weight_commuting,
     discover_code,

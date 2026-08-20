@@ -1,8 +1,8 @@
-# Satisfying codes
+# Qodesign
 
 Companion repository for the paper *Satisfying Quantum Codes: Physics-Informed
 and Hardware-Aware Code Design with SAT Solvers* (arXiv:XXXX.YYYYY). The
-`satisfying` package formulates quantum code discovery and extension as Boolean
+`qodesign` package formulates quantum code discovery and extension as Boolean
 satisfiability problems; the `experiments/` directory contains the scripts and
 notebooks that produce the data and figures in the paper.
 
@@ -30,7 +30,7 @@ Ask the solver for a [[5, 1, 3]] code (the smallest code correcting an
 arbitrary single-qubit error):
 
 ```python
-from satisfying.sat import discover_code
+from qodesign.sat import discover_code
 
 sat, stabilizers, num_vars, num_clauses = discover_code(n=5, k=1, d=3)
 for s in stabilizers:
@@ -59,7 +59,7 @@ transition](docs/phase_transition_4_1_4.png)
 
 | Path | Contents |
 |---|---|
-| `satisfying/` | The package: SAT formulations (`sat.py`), stabilizer codes (`stabilizer_code.py`), exact code distance (`code_distance.py`), surface-code sampling and exact maximum-likelihood decoding (`surface_sampling.py`), state preparation and noisy simulation (`prep_circuit.py`, `circuit_noise.py`, `error_detection.py`) |
+| `qodesign/` | The package: SAT formulations (`sat.py`), stabilizer codes (`stabilizer_code.py`), exact code distance (`code_distance.py`), surface-code sampling and exact maximum-likelihood decoding (`surface_sampling.py`), state preparation and noisy simulation (`prep_circuit.py`, `circuit_noise.py`, `error_detection.py`) |
 | `tests/` | Test suite (`pytest tests/`) |
 | `experiments/fh_ops/` | Fermi-Hubbard logical-operations experiment |
 | `experiments/fh_extension/` | Fermi-Hubbard code extension and timing |
