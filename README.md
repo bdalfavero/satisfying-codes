@@ -1,7 +1,8 @@
 # Qodesign
 
 Companion repository for the paper *Satisfying Quantum Codes: Physics-Informed
-and Hardware-Aware Code Design with SAT Solvers* (arXiv:XXXX.YYYYY). The
+and Hardware-Aware Code Design with SAT Solvers*
+([arXiv:2608.23460](https://arxiv.org/abs/2608.23460)). The
 `qodesign` package formulates quantum code discovery and extension as Boolean
 satisfiability problems; the `experiments/` directory contains the scripts and
 notebooks that produce the data and figures in the paper.
@@ -125,6 +126,21 @@ the fitted critical-point model at surface-code parameters.
 
 ```
 pytest tests/
+```
+
+## Citing
+
+If you use this code, cite the paper:
+
+```bibtex
+@misc{dalfavero2026satisfying,
+  title={Satisfying Quantum Codes: Physics-Informed and Hardware-Aware Code Design with SAT Solvers},
+  author={DalFavero, Ben and Watkins, William M. and LaBorde, Margarite L. and Russo, Vincent and Egger, Ethan and Quiroz, Gregory and LaRose, Ryan},
+  year={2026},
+  eprint={2608.23460},
+  archivePrefix={arXiv},
+  primaryClass={quant-ph}
+}
 ```
 
 ## License
