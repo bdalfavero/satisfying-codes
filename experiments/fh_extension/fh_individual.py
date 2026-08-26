@@ -7,7 +7,7 @@ import time
 
 import stim
 
-from satisfying.sat import increase_code_distance
+from qodesign.sat import increase_code_distance
 
 MAX_N = 100
 MAX_M = 20

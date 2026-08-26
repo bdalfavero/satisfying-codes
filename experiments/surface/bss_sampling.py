@@ -6,7 +6,7 @@ import pickle
 import stim
 from pycmsgen import Solver
 
-from satisfying.sat import (
+from qodesign.sat import (
     _CnfBuilder,
     _CnfVarString,
     _detect_or_trivial_clause,

@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import stim
 
-from satisfying.stabilizer_code import StabilizerCode
+from qodesign.stabilizer_code import StabilizerCode
 
 
 class TestStimConversion(unittest.TestCase):

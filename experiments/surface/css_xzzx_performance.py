@@ -3,12 +3,12 @@ import pandas as pd
 import stim
 
 # from pycmsgen import Solver
-from satisfying.sat import _CnfBuilder, _CnfVarString, _detect_or_trivial_clause, _symplectic_terms
+from qodesign.sat import _CnfBuilder, _CnfVarString, _detect_or_trivial_clause, _symplectic_terms
 
 # sys.path.insert(0, "experiments/sat")
 # from bias_surface_ler import exact_ler_xyz
 # from surface_scaling import checkerboard, hadamard, rotated_surface
-from satisfying.surface_sampling import checkerboard, exact_ler_xyz, hadamard, rotated_surface
+from qodesign.surface_sampling import checkerboard, exact_ler_xyz, hadamard, rotated_surface
 
 P_YZ = 1e-2
 NUM_SHOTS = 10_000

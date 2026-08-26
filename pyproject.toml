@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "satisfying"
+name = "qodesign"
 version = "0.1.0"
 description = "Companion repository: quantum code design with SAT solvers (arXiv:XXXX.YYYYY)."
 readme = "README.md"
@@ -37,7 +37,7 @@ Source = "https://github.com/bdalfavero/satisfying-codes"
 "Bug Tracker" = "https://github.com/bdalfavero/satisfying-codes/issues/"
 
 [tool.setuptools]
-packages = ["satisfying"]
+packages = ["qodesign"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -76,4 +76,4 @@ ignore = [
 "experiments/*" = ["D", "PLW", "PLC"]
 "tests/*" = ["D", "PLR", "PLC"]
 # Deliberate lazy import: pycryptosat is a heavy optional solver backend.
-"satisfying/sat.py" = ["PLC0415"]
+"qodesign/sat.py" = ["PLC0415"]

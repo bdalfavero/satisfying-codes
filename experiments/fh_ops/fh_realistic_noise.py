@@ -20,15 +20,15 @@ import numpy as np
 import pandas as pd
 import stim
 
-from satisfying.circuit_noise import circuit_level_noise
-from satisfying.error_detection import multi_round_error_detection
-from satisfying.prep_circuit import cb_prep_circuit
-from satisfying.tableau_logical_gates import (
+from qodesign.circuit_noise import circuit_level_noise
+from qodesign.error_detection import multi_round_error_detection
+from qodesign.prep_circuit import cb_prep_circuit
+from qodesign.tableau_logical_gates import (
     logical_cx,
     logical_h,
     synthesize_logical_gate,
 )
-from satisfying.utils import get_observables, stim_bits_to_floats
+from qodesign.utils import get_observables, stim_bits_to_floats
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CODES_PATH = os.path.join(HERE, "codes.json")

@@ -6,12 +6,12 @@ import numpy as np
 import stim
 import stimcirq
 
-from satisfying.tableau_logical_gates import (
+from qodesign.tableau_logical_gates import (
     logical_cx,
     logical_h,
     synthesize_logical_gate,
 )
-from satisfying.utils import stim_pauli_string_to_cirq
+from qodesign.utils import stim_pauli_string_to_cirq
 
 
 def pauli_string_measure_circuit(pstring: stim.PauliString, ancilla: int) -> stim.Circuit:

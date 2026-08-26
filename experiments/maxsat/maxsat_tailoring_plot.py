@@ -19,8 +19,8 @@ from itertools import combinations
 import matplotlib.pyplot as plt
 import stim
 
-from satisfying.sat import enumerate_errors, register_tensor_product, solve_max_detection
-from satisfying.stabilizer_code import StabilizerCode
+from qodesign.sat import enumerate_errors, register_tensor_product, solve_max_detection
+from qodesign.stabilizer_code import StabilizerCode
 
 N = 8
 M = 2

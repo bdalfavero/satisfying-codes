@@ -8,7 +8,7 @@ import stim
 from pysat.formula import PYSAT_FALSE, PYSAT_TRUE, And, Atom, Neg, XOr
 from pysat.solvers import Glucose3
 
-from satisfying.sat import (
+from qodesign.sat import (
     CommutationConstraint,
     ErrorConstraint,
     VariableString,
@@ -33,7 +33,7 @@ from satisfying.sat import (
     unique_syndrome_formula,
     vector_formula_equality,
 )
-from satisfying.stabilizer_code import StabilizerCode
+from qodesign.stabilizer_code import StabilizerCode
 
 
 # Alias so pytest does not collect this helper as a test function.
@@ -937,7 +937,7 @@ class TestMaxDetection(unittest.TestCase):
     """Tests for the weighted MAX-SAT solver solve_max_detection."""
 
     def test_full_detection_when_satisfiable(self):
-        from satisfying.sat import solve_max_detection
+        from qodesign.sat import solve_max_detection
 
         code = StabilizerCode.from_stim([stim.PauliString("ZZ")])
         errs = [stim.PauliString("__X")]
@@ -951,7 +951,7 @@ class TestMaxDetection(unittest.TestCase):
         With Z errors weighted 10x, the optimum sacrifices exactly one weight-1.0 error and never a Z.
         """
 
-        from satisfying.sat import solve_max_detection
+        from qodesign.sat import solve_max_detection
 
         code = StabilizerCode.from_stim([stim.PauliString("ZZ")])
         errs = enumerate_errors(3, 1)
@@ -979,7 +979,7 @@ class TestMaxCorrection(unittest.TestCase):
         Z__ and _Z_ differ by the stabilizer ZZ_, so the optimum has zero cost.
         """
 
-        from satisfying.sat import solve_max_correction
+        from qodesign.sat import solve_max_correction
 
         code = StabilizerCode.from_stim([stim.PauliString("ZZ")])
         errs = [
@@ -1000,7 +1000,7 @@ class TestMaxCorrection(unittest.TestCase):
         checked - any solution detecting all Z errors forces a heavy confused pair).
         """
 
-        from satisfying.sat import solve_max_correction
+        from qodesign.sat import solve_max_correction
 
         code = StabilizerCode.from_stim([stim.PauliString("ZZ")])
         errs = enumerate_errors(3, 1)
@@ -1025,7 +1025,7 @@ class TestIncreaseDistanceErrors(unittest.TestCase):
         went unconstrained for d1 = 3, yielding 'distance 4' codes that were really distance 2.
         """
 
-        from satisfying.sat import increase_distance
+        from qodesign.sat import increase_distance
 
         code = StabilizerCode.from_stim([stim.PauliString("XXXX"), stim.PauliString("ZZZZ")])
         with warnings.catch_warnings():
@@ -1167,7 +1167,7 @@ class TestIncreaseCodeDistance(unittest.TestCase):
         # detect the weight-exactly-d errors. The bug enumerated only weight-d
         # errors, which left weight < d errors on the new qubits undetected and
         # silently collapsed the distance back to 1.
-        from satisfying.code_distance import code_distance
+        from qodesign.code_distance import code_distance
 
         # bare Fermi-Hubbard code on 6 qubits, distance 1.
         stabs = [stim.PauliString("Z_Z_Z_"), stim.PauliString("_Z_Z_Z")]
@@ -1189,7 +1189,7 @@ class TestIncreaseCodeDistance(unittest.TestCase):
         # The lazy extension reaches the target distance, and with mutation and a
         # weight cap it stays qLDPC. (The no-mutation path is exercised through
         # increase_code_distance above.)
-        from satisfying.code_distance import code_distance
+        from qodesign.code_distance import code_distance
 
         stabs = [stim.PauliString("Z_Z_Z_"), stim.PauliString("_Z_Z_Z")]  # FH, distance 1
         sat, code, _, _ = extend_distance_lazy(stabs, 2, 2, mutate=True, max_weight=4)

@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import stim
 
-from satisfying.prep_circuit import cb_prep_circuit
+from qodesign.prep_circuit import cb_prep_circuit
 
 
 class TestRepetition(unittest.TestCase):

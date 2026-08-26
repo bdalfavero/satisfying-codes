@@ -2,8 +2,8 @@ from itertools import product
 
 import stim
 
-from satisfying.sat import _CnfBuilder, _CnfVarString, _detect_or_trivial_clause, _symplectic_terms
-from satisfying.utils import get_observables
+from qodesign.sat import _CnfBuilder, _CnfVarString, _detect_or_trivial_clause, _symplectic_terms
+from qodesign.utils import get_observables
 
 N = 9
 FOOTPRINTS = [
